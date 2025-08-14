@@ -1,0 +1,488 @@
+﻿html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+.btn-yellow {
+    background-color: #d4ff00;
+    border: none;
+    color: #000;
+    font-weight: 600;
+    border-radius: 20px;
+    padding: 8px 20px;
+}
+
+.nav-tabs .nav-link {
+    border: none;
+    color: #666;
+    font-weight: 500;
+}
+
+    .nav-tabs .nav-link.active {
+        background-color: transparent;
+        border-bottom: 2px solid #000;
+        color: #000;
+    }
+
+.card-img-overlay {
+    background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+}
+
+.podcast-section {
+    background-color: #f8f9fa;
+    border-radius: 15px;
+    padding: 20px;
+}
+
+.author-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+}
+
+.category-badge {
+    background-color: #e9ecef;
+    color: #666;
+    font-size: 0.8rem;
+    padding: 4px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    font-weight: 600;
+
+}
+
+.section-number {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #ddd;
+}
+
+/*Category*/
+.category-nav {
+    padding: 10px 0;
+    position: relative;
+}
+
+.nav-scroller {
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+}
+
+    .nav-scroller::-webkit-scrollbar {
+        display: none;
+    }
+
+.show-more-btn {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(248,249,250,0) 0%, rgba(248,249,250,1) 50%);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    z-index: 1;
+}
+    .show-more-btn:focus {
+        outline: none;
+        box-shadow: none;
+        border-color: transparent;
+    }
+.all-categories {
+    display: none;
+    position: absolute;
+    top: 10%;
+    color:black;
+    text-decoration: none;
+    left: 0;
+    width: 100%;
+    background-color: white;
+    padding: 15px;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+    z-index: 1000;
+}
+
+    .all-categories.show {
+        display: block;
+    }
+
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(0,0,0,.1);
+    border-radius: 50%;
+    border-top-color: #007bff;
+    animation: spin 1s ease-in-out infinite;
+    margin-right: 10px;
+}
+/* Thêm vào phần style */
+.nav-link {
+    transition: all 0.3s ease;
+    color: #333;
+    position: relative;
+}
+
+    .nav-link:hover {
+        color: #0d6efd; /* Màu xanh của Bootstrap */
+        transform: translateY(-2px);
+    }
+
+    .nav-link::after {
+        content: '';
+        position: absolute;
+        width: 0;
+        height: 2px;
+        bottom: 0;
+        left: 50%;
+        background-color: black;
+        transition: all 0.3s ease;
+        transform: translateX(-50%);
+    }
+
+    .nav-link:hover::after {
+        width: 60%;
+    }
+
+/* Hiệu ứng hover cho category trong popup */
+.all-categories a {
+    transition: all 0.2s ease;
+    color: #333;
+    text-decoration: none;
+    padding: 3px 5px;
+    padding: 3px 5px;
+    border-radius: 4px;
+}
+
+    .all-categories a:hover {
+        color: #0d6efd;
+        background-color: #f8f9fa;
+        padding-left: 10px;
+    }
+/* Thêm vào phần style */
+#closeCategoriesBtn {
+    color: #666;
+    transition: all 0.2s ease;
+    border: none;
+    background: transparent;
+    font-size: 1.2rem;
+}
+
+    #closeCategoriesBtn:hover {
+        color: #333;
+        transform: scale(1.1);
+    }
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+:root {
+    --primary-color: #0ea5e9;
+    --secondary-color: #f97316;
+    --dark-color: #1e293b;
+    --light-gray: #64748b;
+}
+
+body {
+    font-family: 'Mulish', sans-serif;
+}
+
+.hero-section {
+    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.3)), #a3a3a3;
+    min-height: 50vh;
+}
+
+.glass-effect {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+
+
+.play-button {
+    width: 56px;
+    height: 56px;
+    background: var(--primary-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+}
+
+/*.article-card {
+    transition: all 0.3s ease;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+    .article-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }*/
+
+.article-image {
+/*    height: 200px;*/
+    background: #a3a3a3;
+    position: relative;
+    overflow: hidden;
+}
+
+.video-thumbnail {
+    height: 200px;
+    background: #a3a3a3;
+    position: relative;
+}
+
+.btn-primary-custom {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+    font-weight: 600;
+}
+
+    .btn-primary-custom:hover {
+        background-color: #ea580c;
+        border-color: #ea580c;
+    }
+
+.navbar-custom {
+    background: rgba(0,0,0,0.1);
+    backdrop-filter: blur(10px);
+}
+
+.pagination-custom .page-link {
+    border: none;
+    color: var(--light-gray);
+    font-weight: 600;
+}
+
+.pagination-custom .page-item.active .page-link {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+.scroll-container {
+    max-height: 400px; /* Hoặc chiều cao bạn muốn */
+    overflow-y: auto;
+}
+
+/*Latest post*/
+.carousel-container {
+    overflow: hidden;
+    width: 100%;
+}
+
+.carousel-wrapper {
+    display: flex;
+    transition: transform 0.3s ease-in-out;
+    gap: 1.5rem;
+}
+
+.carousel-item-custom {
+    flex: 0 0 calc(25% - 1.125rem);
+    min-width: 0;
+}
+
+.carousel-control-custom {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #dee2e6;
+    background: white;
+    color: #6c757d;
+    transition: all 0.3s ease;
+}
+
+    .carousel-control-custom:hover {
+        background: var(--bs-primary);
+        border-color: var(--bs-primary);
+        color: white;
+        transform: scale(1.1);
+    }
+
+    .carousel-control-custom:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+.article-card {
+    transition: all 0.3s ease;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    height: 100%;
+}
+
+    .article-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+/* View All Card Styles */
+.view-all-card {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 2px dashed #dee2e6;
+    transition: all 0.3s ease;
+    min-height: 400px;
+}
+
+    .view-all-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        border-color: var(--bs-primary);
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    }
+
+.view-all-icon {
+    transition: transform 0.3s ease;
+}
+
+.view-all-card:hover .view-all-icon {
+    transform: scale(1.1);
+}
+
+/* Indicators */
+.carousel-indicators-custom {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.indicator-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #dee2e6;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+    .indicator-dot.active {
+        background: var(--bs-primary);
+        transform: scale(1.2);
+    }
+
+    .indicator-dot:hover {
+        background: var(--bs-primary);
+        opacity: 0.7;
+    }
+
+.category-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.75rem;
+}
+
+/* Responsive Design */
+@media (max-width: 1199.98px) {
+    .carousel-item-custom {
+        flex: 0 0 calc(33.333% - 1rem);
+    }
+}
+
+@media (max-width: 991.98px) {
+    .carousel-item-custom {
+        flex: 0 0 calc(50% - 0.75rem);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .carousel-item-custom {
+        flex: 0 0 100%;
+    }
+
+    .carousel-wrapper {
+        gap: 1rem;
+    }
+
+    .view-all-card {
+        min-height: 350px;
+    }
+}
+
+/*List article*/
+.news-image {
+    background-color: #909090;
+    height: 200px;
+    border-radius: 8px;
+}
+
+.pagination-custom .page-link {
+    border: none;
+    color: #515151;
+    font-weight: 600;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 2px;
+}
+
+    .pagination-custom .page-link.active {
+        background-color: #109BE9;
+        color: white;
+    }
+
+    .pagination-custom .page-link:hover {
+        background-color: #f8f9fa;
+    }
+
+.news-meta {
+    color: #9A9AB0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.10px;
+}
+
+.news-title {
+    color: #333333;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.12px;
+}
+
+.news-content {
+    color: #515151;
+    line-height: 1.25;
+    letter-spacing: 0.08px;
+}

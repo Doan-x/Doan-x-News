@@ -1,0 +1,31 @@
+﻿.hero-section {
+    font-family: 'Mulish', sans-serif;
+}
+
+.article-content {
+    font-family: 'Mulish', sans-serif;
+    line-height: 1.6;
+}
+
+.comments-list {
+    font-family: 'Mulish', sans-serif;
+}
+
+.related-posts .card {
+    transition: transform 0.2s ease-in-out;
+}
+
+    .related-posts .card:hover {
+        transform: translateY(-2px);
+    }
+
+/* Custom button styling */
+.btn-primary {
+    background-color: #F36326 !important;
+    border-color: #F36326 !important;
+}
+
+    .btn-primary:hover {
+        background-color: #d4541e !important;
+        border-color: #d4541e !important;
+    }

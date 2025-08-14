@@ -1,0 +1,549 @@
+﻿@model Pagination<ArticleResponse>
+
+@{
+    ViewData["Title"] = "Quản lý bài viết chờ duyệt";
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container-fluid">
+    <h1 class="mt-4 mb-4">Quản lý bài viết chờ duyệt</h1>
+
+    <!-- Filter Section -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-filter me-1"></i>
+            Bộ lọc bài viết
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3" asp-action="List">
+                <div class="col-md-2">
+                    <label for="statusFilter" class="form-label">Trạng thái</label>
+                    <select class="form-select" id="statusFilter" name="status">
+                        <option value="" selected="@(string.IsNullOrEmpty(ViewBag.Status as string))">Tất cả</option>
+                        <option value="Pending" selected="@(ViewBag.Status == "Pending")">Chờ duyệt</option>
+                        <option value="Rejected" selected="@(ViewBag.Status == "Rejected")">Bị từ chối</option>
+                        <option value="NeedRevision" selected="@(ViewBag.Status == "NeedRevision")">Chỉnh sửa lại</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="categoryFilter" class="form-label">Chuyên mục</label>
+                    <select class="form-select" id="categoryFilter" name="categoryId">
+                        <option value="">Tất cả</option>
+                        @foreach (var category in ViewBag.Categories ?? new List<Category>())
+                        {
+                            <option value="@category.Id" selected="@(ViewBag.SelectedCategoryId != null && ((int)ViewBag.SelectedCategoryId) == category.Id)">@category.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="dateFrom" class="form-label">Từ ngày</label>
+                    <input type="date" class="form-control" id="dateFrom" name="dateFrom" value="@(ViewBag.DateFrom?.ToString("yyyy-MM-dd") ?? "")">
+                </div>
+                <div class="col-md-2">
+                    <label for="dateTo" class="form-label">Đến ngày</label>
+                    <input type="date" class="form-control" id="dateTo" name="dateTo" value="@(ViewBag.DateTo?.ToString("yyyy-MM-dd") ?? "")">
+                </div>
+                <div class="col-md-3">
+                    <label for="searchKeyword" class="form-label">Tìm kiếm</label>
+                    <input type="text" class="form-control" id="searchKeyword" name="search" value="@(ViewBag.Search ?? "")" placeholder="Nhập tiêu đề hoặc nội dung...">
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="fas fa-search me-1"></i> Lọc
+                    </button>
+                </div>
+                <div class="col-md-12">
+                    <a href="@Url.Action("List")" class="btn btn-secondary">
+                        <i class="fas fa-sync-alt me-1"></i> Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Articles Table -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="fas fa-table me-1"></i>
+                    Danh sách bài viết chờ duyệt
+                </div>
+                <div class="text-muted">
+                    <small>
+                        Hiển thị <span class="badge bg-info">@(((ViewBag.CurrentPage - 1) * ViewBag.PageSize) + 1)</span> - 
+                        <span class="badge bg-info">@Math.Min(ViewBag.CurrentPage * ViewBag.PageSize, ViewBag.TotalCount)</span> 
+                        trong tổng số <span class="badge bg-primary">@ViewBag.TotalCount</span> bài viết
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div id="alertMessage" class="alert alert-success">@TempData["SuccessMessage"]</div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div id="errorMessage" class="alert alert-danger">@TempData["ErrorMessage"]</div>
+            }
+            
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Tiêu đề bài viết</th>
+                            <th>Người đăng</th>
+                            <th>Thời gian gửi duyệt</th>
+                            <th>Chuyên mục</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Items.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    <div class="text-muted">
+                                        <i class="fas fa-inbox fa-3x mb-3"></i>
+                                        <p>Không có bài viết nào chờ duyệt</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var article in Model.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-start">
+                                            @if (!string.IsNullOrEmpty(article.Thumbnail))
+                                            {
+                                                <img src="@article.Thumbnail" alt="Thumbnail" class="me-3" style="width: 60px; height: 40px; object-fit: cover; border-radius: 4px;">
+                                            }
+                                            <div>
+                                                <a href="@Url.Action("Details", "Article", new { id = article.ArticleId })" class="text-decoration-none fw-bold" target="_blank">
+                                                    @article.Title
+                                                </a>
+                                                @if (!string.IsNullOrEmpty(article.Summary))
+                                                {
+                                                    <div class="text-muted small mt-1">@article.Summary</div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <div class="fw-semibold">@article.Author?.FullName</div>
+                                            <div class="text-muted small">@article.Author?.Email</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="text-muted">
+                                            @if (article.PublishedAt.HasValue)
+                                            {
+                                                <div>@article.PublishedAt.Value.ToString("dd/MM/yyyy")</div>
+                                                <div class="small">@article.PublishedAt.Value.ToString("HH:mm")</div>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Chưa có</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">@article.Category?.Name</span>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var statusClass = "";
+                                            var statusIcon = "";
+                                            switch (article.Status)
+                                            {
+                                                case "Pending":
+                                                    statusClass = "bg-warning text-dark";
+                                                    statusIcon = "fa-clock";
+                                                    break;
+                                                case "Rejected":
+                                                    statusClass = "bg-danger";
+                                                    statusIcon = "fa-times-circle";
+                                                    break;
+                                                case "NeedRevision":
+                                                    statusClass = "bg-warning text-dark";
+                                                    statusIcon = "fa-edit";
+                                                    break;
+                                                default:
+                                                    statusClass = "bg-secondary";
+                                                    statusIcon = "fa-question-circle";
+                                                    break;
+                                            }
+                                        }
+                                        <span class="badge @statusClass">
+                                            <i class="fas @statusIcon me-1"></i>
+                                            @(article.Status switch
+                                            {
+                                                "Pending" => "Chờ duyệt",
+                                                "Rejected" => "Bị từ chối",
+                                                "NeedRevision" => "Chỉnh sửa lại",
+                                                _ => article.Status
+                                            })
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button type="button" class="btn btn-info" title="Xem chi tiết" onclick="previewArticle(@article.ArticleId)">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            @if (article.Status == "Pending")
+                                            {
+                                                <button type="button" class="btn btn-success" title="Duyệt bài viết" onclick="approveArticle(@article.ArticleId)">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-danger" title="Từ chối bài viết" onclick="rejectArticle(@article.ArticleId)">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            }
+                                            @if (article.Status == "Rejected")
+                                            {
+                                                <button type="button" class="btn btn-warning" title="Yêu cầu chỉnh sửa" onclick="requestRevision(@article.ArticleId)">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (ViewBag.TotalPages > 1)
+            {
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        <!-- Previous Page -->
+                        <li class="page-item @(ViewBag.HasPreviousPage ? "" : "disabled")">
+                            <a class="page-link" href="@Url.Action("List", new { 
+                                pageIndex = ViewBag.CurrentPage - 1, 
+                                categoryId = ViewBag.SelectedCategoryId, 
+                                search = ViewBag.Search, 
+                                status = ViewBag.Status,
+                                dateFrom = ViewBag.DateFrom?.ToString("yyyy-MM-dd"),
+                                dateTo = ViewBag.DateTo?.ToString("yyyy-MM-dd")
+                            })" @(ViewBag.HasPreviousPage ? "" : "tabindex=\"-1\" aria-disabled=\"true\"")>
+                                <i class="fas fa-chevron-left"></i> Trước
+                            </a>
+                        </li>
+                        
+                        <!-- Page Numbers -->
+                        @{
+                            var startPage = Math.Max(1, ViewBag.CurrentPage - 2);
+                            var endPage = Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2);
+                            
+                            if (startPage > 1)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("List", new { 
+                                        pageIndex = 1, 
+                                        categoryId = ViewBag.SelectedCategoryId, 
+                                        search = ViewBag.Search, 
+                                        status = ViewBag.Status,
+                                        dateFrom = ViewBag.DateFrom?.ToString("yyyy-MM-dd"),
+                                        dateTo = ViewBag.DateTo?.ToString("yyyy-MM-dd")
+                                    })">1</a>
+                                </li>
+                                if (startPage > 2)
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                }
+                            }
+                            
+                            for (int i = startPage; i <= endPage; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                    <a class="page-link" href="@Url.Action("List", new { 
+                                        pageIndex = i, 
+                                        categoryId = ViewBag.SelectedCategoryId, 
+                                        search = ViewBag.Search, 
+                                        status = ViewBag.Status,
+                                        dateFrom = ViewBag.DateFrom?.ToString("yyyy-MM-dd"),
+                                        dateTo = ViewBag.DateTo?.ToString("yyyy-MM-dd")
+                                    })">@i</a>
+                                </li>
+                            }
+                            
+                            if (endPage < ViewBag.TotalPages)
+                            {
+                                if (endPage < ViewBag.TotalPages - 1)
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                }
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("List", new { 
+                                        pageIndex = ViewBag.TotalPages, 
+                                        categoryId = ViewBag.SelectedCategoryId, 
+                                        search = ViewBag.Search, 
+                                        status = ViewBag.Status,
+                                        dateFrom = ViewBag.DateFrom?.ToString("yyyy-MM-dd"),
+                                        dateTo = ViewBag.DateTo?.ToString("yyyy-MM-dd")
+                                    })">@ViewBag.TotalPages</a>
+                                </li>
+                            }
+                        }
+                        
+                        <!-- Next Page -->
+                        <li class="page-item @(ViewBag.HasNextPage ? "" : "disabled")">
+                            <a class="page-link" href="@Url.Action("List", new { 
+                                pageIndex = ViewBag.CurrentPage + 1, 
+                                categoryId = ViewBag.SelectedCategoryId, 
+                                search = ViewBag.Search, 
+                                status = ViewBag.Status,
+                                dateFrom = ViewBag.DateFrom?.ToString("yyyy-MM-dd"),
+                                dateTo = ViewBag.DateTo?.ToString("yyyy-MM-dd")
+                            })" @(ViewBag.HasNextPage ? "" : "tabindex=\"-1\" aria-disabled=\"true\"")>
+                                Tiếp <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                
+                <!-- Page Size Selector -->
+                <div class="text-center mt-3">
+                    <small class="text-muted">
+                        Hiển thị 
+                        <select id="pageSizeSelect" onchange="changePageSize(this.value)" class="form-select form-select-sm d-inline-block w-auto">
+                            @{
+                                var pageSizeOptions = new[] { 5, 10, 20, 50 };
+                                var selectedSize = (int?)ViewBag.PageSize ?? 10;
+                            }
+                            @foreach (var size in pageSizeOptions)
+                            {
+                                <option value="@size" selected="@(size == selectedSize ? "selected" : null)">@size</option>
+                            }
+                        </select>
+                        bài viết mỗi trang
+                    </small>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Article Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="previewModalLabel">Xem chi tiết bài viết</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body" id="previewModalBody">
+                <!-- Nội dung bài viết sẽ được load ở đây -->
+                <div class="text-center py-5">
+                    <div class="spinner-border" role="status"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Article Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejectModalLabel">Từ chối bài viết</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="rejectForm">
+                    <div class="mb-3">
+                        <label for="rejectReason" class="form-label">Lý do từ chối:</label>
+                        <textarea class="form-control" id="rejectReason" rows="4" placeholder="Nhập lý do từ chối bài viết..." required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" onclick="confirmReject()">Từ chối</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentArticleId = null;
+
+        // Preview Article function
+        function previewArticle(articleId) {
+            var modal = new bootstrap.Modal(document.getElementById('previewModal'));
+            var modalBody = document.getElementById('previewModalBody');
+            modalBody.innerHTML = '<div class="text-center py-5"><div class="spinner-border" role="status"></div></div>';
+
+            fetch(Host+`api/Article/${articleId}`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Không thể lấy dữ liệu');
+                    return response.json();
+                })
+                .then(data => {
+                    let html = '';
+                    html += `<div class="mb-3">`;
+                    html += `<span class="badge text-bg-primary p-2 me-2">${data.category?.name ?? ''}</span>`;
+                    html += `<span class="badge text-bg-light p-2">${data.publishedAt ? new Date(data.publishedAt).toLocaleString() : ''}</span>`;
+                    html += `</div>`;
+                    html += `<h1 class="display-6 fw-bold mb-4">${data.title}</h1>`;
+                    html += `<div class="mb-3"><strong>Tác giả:</strong> ${data.author?.fullName} (${data.author?.email})</div>`;
+                    html += `<div class="mb-3"><i class="fa-solid fa-eye me-2"></i> ${data.viewCount} lượt xem</div>`;
+                    html += `<div class="article-content">`;
+
+
+                     if (data.contents) {
+                        html+= `<div class="my-3"><img src="${data.thumbnail}" alt="Article image" class="img-fluid my-3 object-fit-cover w-100" style="max-height:400px;"/></div>`
+                        html += `<div>${data.contents}</div>`;
+                    }
+                    else if (data.content && Array.isArray(data.content)) {
+                        data.content.sort((a, b) => a.order - b.order).forEach(item => {
+                            if (item.type === "Paragraph") {
+                                html += `<p>${item.text}</p>`;
+                            } else if (item.type === "Image") {
+                                html += `<div class="my-3"><img src="${item.url}" alt="Article image" class="img-fluid my-3 object-fit-cover w-100" style="max-height:400px;"/></div>`;
+                            } else if (item.type === "Caption") {
+                                html += `<figcaption class="text-muted fst-italic text-center mb-3">${item.text}</figcaption>`;
+                            }
+                        });
+                    }
+                    html += `</div>`;
+                    modalBody.innerHTML = html;
+                })
+                .catch(err => {
+                    modalBody.innerHTML = '<div class="alert alert-danger">Không thể tải bài viết.</div>';
+                });
+
+            modal.show();
+        }
+
+        // Approve Article function
+        function approveArticle(articleId) {
+            if (confirm('Bạn có chắc muốn duyệt bài viết này?')) {
+                console.log(articleId);
+                fetch(`/Admin/ApproveArticle/${articleId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        // 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        location.reload();
+                    } else {
+                        alert('Có lỗi xảy ra khi duyệt bài viết');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Có lỗi xảy ra khi duyệt bài viết');
+                });
+            }
+        }
+
+        // Reject Article function
+        function rejectArticle(articleId) {
+            currentArticleId = articleId;
+            var modal = new bootstrap.Modal(document.getElementById('rejectModal'));
+            modal.show();
+        }
+
+        // Confirm Reject function
+        function confirmReject() {
+            const reason = document.getElementById('rejectReason').value.trim();
+            if (!reason) {
+                alert('Vui lòng nhập lý do từ chối');
+                return;
+            }
+
+            fetch(`/Admin/RejectArticle/${currentArticleId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    // 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                body: JSON.stringify({ reason: reason })
+            })
+            .then(response => {
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert('Có lỗi xảy ra khi từ chối bài viết');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Có lỗi xảy ra khi từ chối bài viết');
+            });
+        }
+
+        // Request Revision function
+        function requestRevision(articleId) {
+            if (confirm('Bạn có chắc muốn yêu cầu tác giả chỉnh sửa lại bài viết này?')) {
+                fetch(`/Admin/RequestRevision/${articleId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        // 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        location.reload();
+                    } else {
+                        alert('Có lỗi xảy ra khi yêu cầu chỉnh sửa');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Có lỗi xảy ra khi yêu cầu chỉnh sửa');
+                });
+            }
+        }
+
+        // Change page size function
+        function changePageSize(pageSize) {
+            const url = new URL(window.location);
+            url.searchParams.set('pageSize', pageSize);
+            url.searchParams.set('pageIndex', '1'); // Reset to first page
+            window.location.href = url.toString();
+        }
+
+        // Auto-hide alert messages
+        setTimeout(function () {
+            var alert = document.getElementById('alertMessage');
+            var errorAlert = document.getElementById('errorMessage');
+            
+            if (alert) {
+                alert.style.transition = "opacity 0.5s ease-out";
+                alert.style.opacity = 0;
+                setTimeout(function () {
+                    alert.style.display = "none";
+                }, 500);
+            }
+            
+            if (errorAlert) {
+                errorAlert.style.transition = "opacity 0.5s ease-out";
+                errorAlert.style.opacity = 0;
+                setTimeout(function () {
+                    errorAlert.style.display = "none";
+                }, 500);
+            }
+        }, 3000);
+    </script>
+}

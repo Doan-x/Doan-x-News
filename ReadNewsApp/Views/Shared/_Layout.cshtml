@@ -1,0 +1,276 @@
+﻿@using System.Security.Claims
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NewsHub - Your daily news source</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ReadNewsApp.styles.css" asp-append-version="true" />
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-xxl navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid justify-content-around align-items-center p-1">
+                <div class="d-flex align-items-center">
+                    <input type="text" class="form-control me-2" placeholder="Search articles">
+                </div>
+                <div class="d-flex">
+                    <a class="navbar-brand mx-auto fs-1" asp-area="" asp-controller="Home" asp-action="Index">
+                        <strong>NewsHub</strong> Your daily<br>
+                    </a>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        @if (!User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark btn me-1" asp-area="" asp-controller="Auth" asp-action="Login">Login</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark btn btn-yellow" asp-area="" asp-controller="Auth" asp-action="Register">Sign up</a>
+                            </li>
+                        }else if(User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Role || c.Type == "role")?.Value == "Admin")
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark btn me-1" asp-area="" asp-controller="Admin" asp-action="List">Manage Article</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark btn btn-yellow" asp-area="" asp-controller="Auth" asp-action="Logout">Logout</a>
+                            
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    @User.Identity.Name
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                                    <li><a class="dropdown-item" asp-controller="Poster" asp-action="Index">Đăng bài</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index">Profile</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" asp-controller="Auth" asp-action="Logout">Logout</a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <div class="category-nav">
+            <div class="container-fluid position-relative">
+                <div class="nav-scroller py-1 mb-2 me-3">
+                    <nav class="nav d-flex border-0 justify-content-around fs-5" id="mainCategories">
+                        <!-- Categories sẽ được thêm bằng JavaScript -->
+                        <div class="text-center">
+                            <div class="loading-spinner"></div>
+                            <p> Đang tải...  </p>
+                        </div>
+
+                    </nav>
+                </div>
+                <button class="show-more-btn btn btn-link" id="showMoreBtn" style="display: none;">
+                    <i class="fas fa-ellipsis-h"></i>
+                </button>
+            </div>
+
+            <div class="all-categories  fs-5 " id="allCategories">
+                <div class="container-fluid position-relative">
+                    <!-- Thêm nút đóng ở góc phải trên -->
+                    <button class="btn btn-sm position-absolute top-0 end-0 m-2" id="closeCategoriesBtn">
+                        <i class="fas fa-times"></i>
+                    </button>
+
+                    <div class="row" id="allCategoriesContent">
+                        <!-- Tất cả categories sẽ được thêm vào đây -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-4">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="bg-light mt-5 py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="fw-bold">Explore Categories</h5>
+                    <p class="text-muted">Your go-to platform for diverse news.</p>
+                    <div class="mt-4">
+                        <h6>Subscribe now</h6>
+                        <div class="d-flex">
+                            <input type="email" class="form-control me-2" placeholder="Enter your email">
+                            <button class="btn btn-yellow">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <h6>Read more</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-decoration-none text-muted">Create an account</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Set up notifications</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Messages</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Share news</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Submit your articles</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Promote your content</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6>Contact us</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-decoration-none text-muted">Help Center</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Support</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Guides</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Get in touch</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Terms of service</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Privacy statement</a></li>
+                    </ul>
+                    <div class="mt-3">
+                        <span class="me-2">Follow us</span>
+                        <a href="#" class="text-dark me-2"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-dark me-2"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-dark"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+
+        async function main() {
+            document.addEventListener('DOMContentLoaded', async () => {
+                try {
+                    // Gọi API lấy danh sách categories
+                    const categories = await fetchApi("odata/Categories/get");
+
+                    // Hiển thị categories chính
+                    renderMainCategories(categories);
+
+                    // Hiển thị tất cả categories trong popup
+                    renderAllCategories(categories);
+
+                    // Xử lý sự kiện click nút "Xem thêm"
+                    document.getElementById('showMoreBtn').addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        document.getElementById('allCategories').classList.toggle('show');
+                    });
+
+                    // Đóng popup khi click ra ngoài
+                    document.addEventListener('click', function(event) {
+                        const allCategories = document.getElementById('allCategories');
+                        const showMoreBtn = document.getElementById('showMoreBtn');
+
+                        if (!allCategories.contains(event.target) && !showMoreBtn.contains(event.target)) {
+                            allCategories.classList.remove('show');
+                        }
+                    });
+
+                    // Thêm sự kiện click cho nút đóng
+                    document.getElementById('closeCategoriesBtn').addEventListener('click', function() {
+                        document.getElementById('allCategories').classList.remove('show');
+                    });
+
+                    // Cập nhật sự kiện đóng khi click ra ngoài
+                    document.addEventListener('click', function(event) {
+                        const allCategories = document.getElementById('allCategories');
+                        const showMoreBtn = document.getElementById('showMoreBtn');
+                        const closeBtn = document.getElementById('closeCategoriesBtn');
+
+                        if (!allCategories.contains(event.target) &&
+                            !showMoreBtn.contains(event.target) &&
+                            !closeBtn.contains(event.target)) {
+                            allCategories.classList.remove('show');
+                        }
+                    });
+                } catch (error) {
+                    console.error('Lỗi khi tải categories:', error);
+                    document.getElementById('mainCategories').innerHTML =
+                        '<h3 class="text-danger text-center">Đã xảy ra lỗi khi tải danh mục</h3>';
+                }
+            });
+        }
+
+        main();
+    </script>
+    <script type="text/javascript">
+
+        function renderMainCategories(categories) {
+             const mainCategoriesContainer = document.getElementById('mainCategories');
+             mainCategoriesContainer.innerHTML = '';
+
+             // Lấy 8 categories đầu tiên
+             const mainCategories = categories.slice(0, 8);
+
+             mainCategories.forEach(category => {
+                 const link = document.createElement('a');
+                 link.className = 'nav-link px-3 text-dark';
+                 link.href = `/Article/List/${category.id}`;
+                 link.textContent = category.name.toUpperCase();
+                 mainCategoriesContainer.appendChild(link);
+             });
+
+             // Hiển thị nút "Xem thêm" nếu có nhiều hơn 8 categories
+             if (categories.length > 8) {
+                 document.getElementById('showMoreBtn').style.display = 'flex';
+             }
+         }
+
+         // Hàm hiển thị tất cả categories trong popup
+         function renderAllCategories(categories) {
+             const allCategoriesContainer = document.getElementById('allCategoriesContent');
+             allCategoriesContainer.innerHTML = '';
+
+             // Chia thành 4 cột
+             const chunkSize = Math.ceil(categories.length / 4);
+             for (let i = 0; i < 4; i++) {
+                 const column = document.createElement('div');
+                 column.className = 'col-md-3';
+
+                 const start = i * chunkSize;
+                 const end = start + chunkSize;
+                 const columnCategories = categories.slice(start, end);
+
+                 // Thêm tiêu đề cột (nếu cần)
+                 const title = document.createElement('h5');
+                 title.textContent = i === 0 ? 'Đời sống - Xã hội' :
+                     i === 1 ? 'Kinh tế' :
+                         i === 2 ? 'Giải trí' : 'Khác';
+                 column.appendChild(title);
+
+                 // Thêm các category
+                 columnCategories.forEach(category => {
+                     const link = document.createElement('a');
+                     link.className = 'd-block py-1 text-decoration-none text-dark';
+                      link.href = `/Article/List/${category.id}`;
+                     link.textContent = category.name;
+                     column.appendChild(link);
+                 });
+
+                 allCategoriesContainer.appendChild(column);
+             }
+         }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

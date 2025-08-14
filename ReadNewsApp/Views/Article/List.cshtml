@@ -1,0 +1,173 @@
+﻿@using ReadNewsApp.Controllers
+@model ArticlesViewModel;
+
+
+<div class="container-fluid px-0" style="max-width: 1232px;">
+
+    @if (Model == null)
+    {
+        <div class="text-center">
+            <div class="loading-spinner"></div>
+            <p> Đang tải...  </p>
+        </div>
+    }
+    else
+    {
+        <div class="mb-4">
+            <h1 class="fw-bold text-uppercase" style="color: #11142D; font-size: 31px; letter-spacing: 0.15px;">@(Model.Category?.Name ?? "Latest News")</h1>
+        </div>
+        <!-- News Articles -->
+        <div class="row g-4 mb-5">
+            <!-- Article 1 -->
+            <div class="col-8">
+                @if (Model.Articles.Count >= 0)
+                {
+                    foreach (var article in Model.Articles)
+                    {
+                        <div class="row mt-3 bg-white">
+                            <div class="col-md-4">
+                                <div class="bg-light rounded overflow-hidden" style="height: 200px; width: 100%; position: relative;">
+                                    <img src="@article.Thumbnail" alt="Thumbnail" style="height: 100%; width: 100%; object-fit: cover;" />
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="px-4">
+                                    <h4 class="news-title mb-3">
+                                        <a class="text-decoration-none link-dark link-opacity-50-hover"
+                                        asp-controller="Article" asp-action="Detail" asp-route-id="@article.ArticleId">
+                                            @article.Title
+                                        </a>
+                                    </h4>
+                                    <div class="news-meta mb-3">
+                                        <span class="me-3">@(article?.Author?.FullName ?? "")</span>
+                                        <span>@TimeSince(article?.PublishedAt ?? DateTime.Now)</span>
+                                    </div>
+                                    <p class="news-content mb-0">
+                                        @article?.Summary
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center">
+                        <div class="loading-spinner"></div>
+                        <p> Đang tải...  </p>
+                    </div>
+                }
+            </div>
+            <div class="col-4 ps-5">
+                <div class="mb-4">
+                    <h2 class="fw-bold" style="color: #11142D; font-size: 31px; letter-spacing: 0.15px;">Hot news</h2>
+                </div>
+                <div class="row g-0">
+                    <!-- Right slide -->
+                    <div class="col-md-8">
+                        <div class="pe-3">
+                            <h6 class=" news-title mb-3">
+                                Charge Two Devices at the Same Time With This Magnetic Wireless Charging Dock
+                            </h6>
+                            <div class="news-meta mb-3">
+                                <span class="me-3">Floyd Miles</span>
+                                <span>3 Days Ago</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="news-image" style="height: 90px;"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <!-- Pagination -->
+        @if (Model.TotalPage > 1)
+        {
+            <nav aria-label="Page navigation">
+                <ul class="pagination pagination-custom justify-content-start align-items-center">
+                    @{
+                        int maxPagesToShow = 20;
+                        int startPage = Math.Max(1, Model.PageIndex - maxPagesToShow / 2);
+                        int endPage = Math.Min(Model.TotalPage, startPage + maxPagesToShow - 1);
+
+                        // Adjust startPage if we're at the end
+                        if (endPage - startPage < maxPagesToShow && startPage > 1)
+                        {
+                            startPage = Math.Max(1, endPage - maxPagesToShow + 1);
+                        }
+                    }
+                    <ul class="pagination">
+                        @if (Model.PageIndex > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" aria-label="Previous"
+                                   asp-controller="Article" asp-action="List"
+                                   asp-route-categoryId="@Model.Category?.Id"
+                                   asp-route-pageIndex="@(Model.PageIndex - 1)">
+                                    &laquo;
+                                </a>
+                            </li>
+                        }
+                        @if (startPage > 1)
+                        {
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        }
+                        @for (int i = startPage; i <= endPage; i++)
+                        {
+                            if (i == Model.PageIndex)
+                            {
+                                <li class="page-item active">
+                                    <a class="page-link" href="#">@i</a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="page-item">
+                                    <a class="page-link"
+                                       asp-controller="Article" asp-action="List"
+                                       asp-route-categoryId="@Model.Category?.Id"
+                                       asp-route-pageIndex="@i">@i</a>
+                                </li>
+                            }
+                        }
+                        @if (endPage < Model.TotalPage)
+                        {
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        }
+
+                        @if (Model.PageIndex < Model.TotalPage)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" aria-label="Next"
+                                   asp-controller="Article" asp-action="List"
+                                   asp-route-categoryId="@Model.Category?.Id"
+                                   asp-route-pageIndex="@(Model.PageIndex + 1)">
+                                    &raquo;
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                </ul>
+            </nav>
+        }
+    }
+</div>
+
+@functions {
+    public string TimeSince(DateTime publishedAt)
+    {
+        var now = DateTime.Now;
+        var diff = now - publishedAt;
+
+        if (diff.TotalDays >= 1)
+            return $"{(int)diff.TotalDays} day(s) ago";
+        if (diff.TotalHours >= 1)
+            return $"{(int)diff.TotalHours} hour(s) ago";
+        if (diff.TotalMinutes >= 1)
+            return $"{(int)diff.TotalMinutes} minute(s) ago";
+        return "Just now";
+    }
+}

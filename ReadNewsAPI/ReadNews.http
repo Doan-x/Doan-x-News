@@ -1,0 +1,8 @@
+@ReadNews_HostAddress = https://localhost:7212
+
+
+###
+{{ReadNews_HostAddress}}/api/News
+
+###
+{{ReadNews_HostAddress}}/api/Tag

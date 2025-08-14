@@ -1,0 +1,398 @@
+﻿@{
+    Layout = "_LayoutPoster";
+}
+@model ReadNewsApp.Models.Request.CreateArticleViewModel
+<div class="w-100">
+    <div class="content-header">
+        @if (Model.ArticleId == 0 || Model.ArticleId == null)
+        {
+            <h1 class="fw-bold text-uppercase" style="color: #11142D; font-size: 31px; letter-spacing: 0.15px;">Add New Article</h1>
+        }
+        else
+        {
+            <h1 class="fw-bold text-uppercase" style="color: #11142D; font-size: 31px; letter-spacing: 0.15px;">Edit Article</h1>
+        }
+    </div>
+
+    <div class="form-container">
+        <form id="articleForm" asp-action="AddNews">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="ArticleId" />
+            <div class="row">
+                <div class="col-8">
+                    <!-- Article Title -->
+                    <div class="mb-4">
+                        <label asp-for="Title" class="form-label">
+                            Article Title <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Title" type="text" class="form-control" id="articleTitle" placeholder="Enter article title"
+                               required>
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+                    <!-- Category Dropdown -->
+                    <div class="mb-4">
+                        <label asp-for="CategoryId" class="form-label">
+                            Category <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="CategoryId" asp-items="Model.CategoryItems" class="form-select" required>
+                            <option value="">-- Select Category --</option>
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+                    <!-- Status Dropdown -->
+                    <div class="mb-4">
+                        <label asp-for="Status" class="form-label">
+                            Status <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="Status" asp-items="Model.StatusItems" class="form-select" required>
+                            @* <option value="Draft">Draft</option>
+                            <option value="Published">Published</option> *@
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+                    <!-- Article Summary -->
+                    <div class="mb-4">
+                        <label asp-for="Summary" class="form-label">
+                            Summary
+                            <span class="text-danger">*</span>
+                        </label>
+                        <textarea asp-for="Summary" class="form-control" id="slugIntro" rows="3" placeholder="Enter slug intro"
+                                  required></textarea>
+                        <span asp-validation-for="Summary" class="text-danger"></span>
+                    </div>
+                    <!-- Tags Input -->
+                    <div class="mb-4">
+                        <label class="form-label">Tags</label>
+                        <input type="text" class="form-control" id="tagsInput" asp-for="TagsInput" placeholder="Enter tags, separated by commas" value="@string.Join(", ", Model.Tags)">
+                        <span asp-validation-for="TagsInput" class="text-danger"></span>
+                    </div>
+                    <!-- Article Contents (Dynamic Blocks) -->
+                    <div class="mb-4">
+                        <label class="form-label">Contents</label>
+                        <div id="editor"></div>
+                    </div>
+                    <!-- Hidden input để submit nội dung -->
+                    <input type="hidden" asp-for="Contents" id="Contents" value="@Model.Contents" />
+                    <!-- Schedule Post -->
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="" id="schedulePost" checked>
+                            <label class="form-check-label" for="schedulePost">
+                                <i class="fas fa-clock me-1"></i>
+                                Schedule Post
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Form Buttons -->
+                    <div class="d-flex justify-content-end gap-3">
+                        <button type="button" class="btn btn-outline-secondary">
+                            <i class="fas fa-save me-1"></i>
+                            Save as Draft
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-1"></i>
+                            Submit
+                        </button>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <!-- Image Upload (Thumbnail) -->
+                    <div class="mb-4">
+                        <label asp-for="Thumbnail" class="form-label"></label>
+                        <div class="image-upload-container" id="imageUploadContainer">
+                            <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                            <input asp-for="Thumbnail" type="hidden" />
+                            <button type="button" class="remove-image" id="removeImage">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <div class="upload-content" id="uploadContent">
+                                <div class="upload-icon">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <div class="upload-text">
+                                    Drag and drop an image, or
+                                    <span class="browse-link">Browse</span>
+                                </div>
+                                <div class="upload-info">
+                                    Minimum 800px width recommended. Max 10MB each
+                                </div>
+                            </div>
+
+                            @if (Model.Thumbnail != null)
+                            {
+                                <div class="image-preview d-block" id="imagePreview">
+                                    <img id="previewImg" src="@Model.Thumbnail" alt="Preview">
+                                </div>
+                            }
+                            else
+                            {
+
+                                <div class="image-preview" id="imagePreview">
+                                    <img id="previewImg" src="" alt="Preview">
+                                </div>
+                            }
+
+                        </div>
+                        <span asp-validation-for="Thumbnail" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/quill-image-resize-module@3.0.0/image-resize.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/spark-md5/3.0.2/spark-md5.min.js"></script>
+    <script>
+        Quill.register('modules/imageResize', window.ImageResize);
+        // Rich Text Editor Initialization with Quill
+        var quill = new Quill('#editor', {
+            theme: 'snow',
+            modules: {
+                toolbar: {
+                    container: [
+                        [{ 'header': [1, 2, 3, false] }],
+                        ['bold', 'italic', 'underline', 'strike'],
+                        [{ 'color': [] }],
+                        [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                        [{ 'align': [] }],
+                        ['link', 'image'],
+                        ['clean']
+                    ]
+                }
+            },
+            placeholder: 'Enter your article content here...'
+        });
+
+        // Custom image handler for Quill toolbar
+        // function imageHandler() {
+        //     const input = document.createElement('input');
+        //     input.setAttribute('type', 'file');
+        //     input.setAttribute('accept', 'image/*');
+        //     input.click();
+        //     input.onchange = async () => {
+        //         const file = input.files[0];
+        //         if (file) {
+        //             const formData = new FormData();
+        //             formData.append("file", file);
+        //             formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+        //             try {
+        //                 const response = await fetch(CLOUDINARY_UPLOAD_URL, {
+        //                     method: 'POST',
+        //                     body: formData
+        //                 });
+        //                 const data = await response.json();
+        //                 if (data.secure_url) {
+        //                     const range = quill.getSelection();
+        //                     quill.insertEmbed(range.index, 'image', data.secure_url, Quill.sources.USER);
+        //                 } else {
+        //                     alert('Image upload failed. Please try again.');
+        //                 }
+        //             } catch (err) {
+        //                 alert('Error uploading image.');
+        //             }
+        //         }
+        //     };
+        // }
+
+        // Handle paste image (upload to Cloudinary instead of base64)
+        // quill.root.addEventListener('paste', function(e) {
+        //     const clipboardData = e.clipboardData || window.clipboardData;
+        //     if (clipboardData && clipboardData.items) {
+        //         for (let i = 0; i < clipboardData.items.length; i++) {
+        //             const item = clipboardData.items[i];
+        //             if (item.type.indexOf('image') !== -1) {
+        //                 e.preventDefault();
+        //                 const file = item.getAsFile();
+        //                 uploadAndInsertImage(file);
+        //             }
+        //         }
+        //     }
+        // });
+        // async function uploadAndInsertImage(file) {
+        //     const formData = new FormData();
+        //     formData.append("file", file);
+        //     formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+        //     try {
+        //         const response = await fetch(CLOUDINARY_UPLOAD_URL, {
+        //             method: 'POST',
+        //             body: formData
+        //         });
+        //         const data = await response.json();
+        //         if (data.secure_url) {
+        //             const range = quill.getSelection();
+        //             quill.insertEmbed(range.index, 'image', data.secure_url, Quill.sources.USER);
+        //         } else {
+        //             alert('Image upload failed. Please try again.');
+        //         }
+        //     } catch (err) {
+        //         alert('Error uploading image.');
+        //     }
+        // }
+
+         // Gán lại nội dung nếu có dữ liệu (từ input hidden)
+        const content = document.querySelector('#Contents').value;
+        if (content) {
+            quill.root.innerHTML = content;
+        }
+        console.log('Submitting content2:', content);
+        // Trước khi submit form, cập nhật lại nội dung
+        const form = document.querySelector('form');
+        form.onsubmit = function () {
+            const html = quill.root.innerHTML;
+            console.log('Submitting content:', html); // Debug log
+            document.querySelector('#Contents').value = html;
+        };
+    </script>
+    <script>
+        const CLOUDINARY_UPLOAD_URL = 'https://api.cloudinary.com/v1_1/dgkhqvxch/image/upload';
+        const CLOUDINARY_UPLOAD_PRESET = 'upload-fooddash-image';
+        // Cloudinary upload for Thumbnail (copy logic from CreateFood.cshtml)
+        let selectedFile = null;
+        let fileHash = null;
+        function generateFileHash(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const arrayBuffer = event.target.result;
+                    const hash = SparkMD5.ArrayBuffer.hash(arrayBuffer);
+                    resolve(hash);
+                };
+                reader.onerror = function(err) { reject(err); };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+        document.getElementById('imageUpload').addEventListener('change', async function(e) {
+            selectedFile = e.target.files[0];
+            if (selectedFile) {
+                try { fileHash = await generateFileHash(selectedFile); } catch (err) {
+                    alert('Cannot process image. Please try again.'); return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    document.getElementById('previewImg').src = event.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                };
+                reader.readAsDataURL(selectedFile);
+            } else {
+                document.getElementById('imagePreview').style.display = 'none';
+                fileHash = null;
+            }
+        });
+        document.querySelector('.browse-link').addEventListener('click', function() {
+            document.getElementById('imageUpload').click();
+        });
+        document.getElementById('removeImage').addEventListener('click', function() {
+            document.getElementById('imageUpload').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            selectedFile = null;
+            fileHash = null;
+            document.getElementById('Thumbnail').value = '';
+        });
+        document.getElementById('articleForm').addEventListener('submit', async function(e) {
+            if (selectedFile && fileHash) {
+                e.preventDefault();
+                const submitButton = this.querySelector('button[type="submit"]');
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+                const existingUrl = document.getElementById('Thumbnail').value;
+                if (existingUrl && existingUrl.includes(fileHash)) {
+                    this.submit();
+                    return;
+                }
+                const formData = new FormData();
+                formData.append("file", selectedFile);
+                formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+                formData.append("public_id", fileHash);
+                try {
+                    const response = await fetch(CLOUDINARY_UPLOAD_URL, { method: 'POST', body: formData });
+                    const data = await response.json();
+                    if (data.secure_url) {
+                        document.getElementById('Thumbnail').value = data.secure_url;
+                        this.submit();
+                    } else {
+                        submitButton.disabled = false;
+                        submitButton.innerHTML = '<i class="fas fa-paper-plane me-1"></i> Submit';
+                        alert('Image upload failed. Please try again.');
+                    }
+                } catch (err) {
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = '<i class="fas fa-paper-plane me-1"></i> Submit';
+                    alert('Error uploading image.');
+                }
+            }
+        });
+        /// Tags input: convert comma-separated to array on submit
+        document.getElementById('articleForm').addEventListener('submit', function(e) {
+            const tagsInput = document.getElementById('tagsInput');
+            if (tagsInput) {
+                const tags = tagsInput.value.split(',').map(t => t.trim()).filter(t => t);
+                tagsInput.value = tags.join(',');
+            }
+        });
+        // Dynamic ArticleContents blocks
+        // let blockCount = 0;
+        // function createContentBlock(subTitle = '', content = '', imageUrl = '') {
+        //     blockCount++;
+        //     const blockId = `block${blockCount}`;
+        //     return `<div class="card mb-2 p-3" id="${blockId}">
+        //         <div class="mb-2">
+        //             <label>Content</label>
+        //             <textarea name="ArticleContents[${blockCount - 1}].Text" class="form-control" rows="2" required>${content}</textarea>
+        //         </div>
+        //         <div class="mb-2">
+        //             <label>Image</label>
+        //             <input type="file" class="form-control content-image-upload" data-block="${blockId}" accept="image/*" />
+        //             <input type="hidden" name="ArticleContents[${blockCount - 1}].Url" class="content-image-url" value="${imageUrl}" />
+        //             <img src="${imageUrl}" class="img-thumbnail mt-2 content-image-preview" style="max-width:120px;${imageUrl ? '' : 'display:none;'}" />
+        //         </div>
+        //         <button type="button" class="btn btn-sm btn-danger remove-block">Remove</button>
+        //     </div>`;
+        // }
+        // document.getElementById('addContentBlock').addEventListener('click', function() {
+        //     const container = document.getElementById('articleContentsContainer');
+        //     container.insertAdjacentHTML('beforeend', createContentBlock());
+        // });
+        // document.getElementById('articleContentsContainer').addEventListener('click', function(e) {
+        //     if (e.target.classList.contains('remove-block')) {
+        //         e.target.closest('.card').remove();
+        //     }
+        // });
+        // Upload image for each content block
+        // document.getElementById('articleContentsContainer').addEventListener('change', async function(e) {
+        //     if (e.target.classList.contains('content-image-upload')) {
+        //         const file = e.target.files[0];
+        //         const block = e.target.closest('.card');
+        //         const imgPreview = block.querySelector('.content-image-preview');
+        //         const hiddenInput = block.querySelector('.content-image-url');
+        //         if (file) {
+        //             imgPreview.style.display = 'none';
+        //             const hash = await generateFileHash(file);
+        //             const formData = new FormData();
+        //             formData.append("file", file);
+        //             formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+        //             formData.append("public_id", hash);
+        //             try {
+        //                 const response = await fetch(CLOUDINARY_UPLOAD_URL, { method: 'POST', body: formData });
+        //                 const data = await response.json();
+        //                 if (data.secure_url) {
+        //                     hiddenInput.value = data.secure_url;
+        //                     imgPreview.src = data.secure_url;
+        //                     imgPreview.style.display = 'block';
+        //                 } else {
+        //                     alert('Image upload failed.');
+        //                 }
+        //             } catch (err) {
+        //                 alert('Error uploading image.');
+        //             }
+        //         }
+        //     }
+        // });
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

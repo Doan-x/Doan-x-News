@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Truy cập bị từ chối";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="access-denied-container bg-white rounded-4 shadow p-5 text-center" style="max-width: 420px;">
+        <div class="access-denied-icon mb-3">
+            <i class="fas fa-ban fa-4x text-danger"></i>
+        </div>
+        <div class="access-denied-title h2 fw-bold text-danger mb-2">Truy cập bị từ chối</div>
+        <div class="access-denied-message text-secondary mb-4">
+            Bạn không có quyền truy cập vào trang này.<br />
+            Vui lòng kiểm tra lại quyền truy cập hoặc đăng nhập bằng tài khoản khác.
+        </div>
+        <a href="/" class="btn btn-danger me-2 mb-2"><i class="fas fa-home me-1"></i> Về trang chủ</a>
+        <a href="/login" class="btn btn-outline-danger mb-2"><i class="fas fa-sign-in-alt me-1"></i> Đăng nhập</a>
+    </div>
+</div>
+<style>
+    .access-denied-container {
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 8px 32px rgba(231,56,39,0.15);
+        padding: 48px 32px;
+        max-width: 420px;
+        text-align: center;
+    }
+    .access-denied-icon {
+        font-size: 4rem;
+        color: #e73827;
+        margin-bottom: 16px;
+    }
+    .access-denied-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #e73827;
+        margin-bottom: 12px;
+    }
+    .access-denied-message {
+        color: #333;
+        font-size: 1.1rem;
+        margin-bottom: 28px;
+    }
+</style>

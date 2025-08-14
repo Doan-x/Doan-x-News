@@ -1,0 +1,49 @@
+﻿<div class="container" style="display: flex">
+    <div class="row">
+        <div class="col-3">
+            <h2>Directoers</h2>
+            @foreach (var director in Model.Directors)
+            {
+              <div>
+                    <a asp-controller="Movie" asp-action="Director_Movie" asp-route-id="@director.Id" id="di_{directorld}">@director.FullName</a>
+              </div>
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-3">
+            <h2>List of Movies</h2>
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Release Date</th>
+                        <th>Description</th>
+                        <th>Language</th>
+                        <th>Director</th>
+                        <th>Stars</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model.Movies)
+                    {               
+                            var index = 0;
+                       
+                        <tr>
+                            <td id="td_title_@index">@m.Title</td>
+                            <td id="td_releaseDate_@index">@m.ReleaseDate</td>
+                            <td id="td_description_@index">@m.Description</td>
+                            <td id="td_language_@index">@m.Language</td>
+                            <td id="td_director_@index">@m.Director.FullName</td>
+                            <td id="td_stars_@index">@string.Join(",", m.Stars.Select(s => s.FullName))</td>
+                            <td id="td_title_@index"><a asp-controller="Movie" asp-action="DeleteMovie" asp-route-movieId="@m.Id" class="btn_delete_@index">Delete</a></td>
+
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+</div>
